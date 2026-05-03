@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz Game Application</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1f1c2c, #928dab);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .quiz-container {
+      background: #2c2f4a;
+      padding: 20px 30px;
+      border-radius: 10px;
+      width: 400px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    .option {
+      display: block;
+      margin: 10px 0;
+      padding: 10px;
+      background: #444;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .option:hover {
+      background: #666;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 5px;
+      background: #00c6ff;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #00a2cc;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <h2 id="question">Question</h2>
+  <div id="options"></div>
+  <button id="nextBtn">Next</button>
+
+  <div id="result" class="hidden result">
+    <h2>Your Score: <span id="score"></span></h2>
+    <button onclick="restartQuiz()">Restart Quiz</button>
+  </div>
+</div>
+
+<script>
+  const quizData = [
+    {
+      question: "What does HTML stand for?",
+      options: [
+        "Hyper Text Markup Language",
+        "High Text Machine Language",
+        "Hyper Tool Multi Language",
+        "None of the above"
+      ],
+      correct: 0
+    },
+    {
+      question: "Which language is used for styling web pages?",
+      options: ["HTML", "JQuery", "CSS", "XML"],
+      correct: 2
+    },
+    {
+      question: "Which is not a JavaScript Framework?",
+      options: ["React", "Angular", "Vue", "Django"],
+      correct: 3
+    },
+    {
+      question: "Which is used for web apps?",
+      options: ["PHP", "Python", "JavaScript", "All"],
+      correct: 3
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+  let selected = null;
+
+  const questionEl = document.getElementById("question");
+  const optionsEl = document.getElementById("options");
+  const nextBtn = document.getElementById("nextBtn");
+  const resultEl = document.getElementById("result");
+  const scoreEl = document.getElementById("score");
+
+  function loadQuestion() {
+    selected = null;
+    const current = quizData[currentQuestion];
+    questionEl.textContent = current.question;
+    optionsEl.innerHTML = "";
+
+    current.options.forEach((option, index) => {
+      const div = document.createElement("div");
+      div.classList.add("option");
+      div.textContent = option;
+
+      div.onclick = () => {
+        document.querySelectorAll(".option").forEach(opt => opt.style.background = "#444");
+        div.style.background = "#00c6ff";
+        selected = index;
+      };
+
+      optionsEl.appendChild(div);
+    });
+  }
+
+  nextBtn.onclick = () => {
+    if (selected === null) {
+      alert("Please select an option!");
+      return;
+    }
+
+    if (selected === quizData[currentQuestion].correct) {
+      score++;
+    }
+
+    currentQuestion++;
+
+    if (currentQuestion < quizData.length) {
+      loadQuestion();
+    } else {
+      showResult();
+    }
+  };
+
+  function showResult() {
+    questionEl.classList.add("hidden");
+    optionsEl.classList.add("hidden");
+    nextBtn.classList.add("hidden");
+
+    resultEl.classList.remove("hidden");
+    scoreEl.textContent = score + " / " + quizData.length;
+  }
+
+  function restartQuiz() {
+    currentQuestion = 0;
+    score = 0;
+
+    questionEl.classList.remove("hidden");
+    optionsEl.classList.remove("hidden");
+    nextBtn.classList.remove("hidden");
+    resultEl.classList.add("hidden");
+
+    loadQuestion();
+  }
+
+  loadQuestion();
+</script>
+
+</body>
+</html>
